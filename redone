@@ -1,0 +1,182 @@
+import React, { useState } from "react";
+import { motion } from "framer-motion";
+// Using shadcn/ui style component names as placeholders (assumes they're available in the project)
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select, SelectItem } from "@/components/ui/select";
+
+// JobMatch - Single-file React component (Tailwind) prototype
+// Default export a React component that renders a simple job-seeker portal UI.
+
+const sampleJobs = [
+  {
+    id: 1,
+    title: "Equipment Technician",
+    company: "Precision Systems Inc.",
+    location: "Plantation, FL",
+    type: "Full-time",
+    summary: "Maintain, troubleshoot, and calibrate manufacturing equipment.",
+    salary: "$18 - $26 / hr",
+  },
+  {
+    id: 2,
+    title: "Field Service Technician",
+    company: "AquaTech Services",
+    location: "Plantation, FL",
+    type: "Contract",
+    summary: "On-site equipment repairs and preventive maintenance.",
+    salary: "$22 - $30 / hr",
+  },
+];
+
+export default function JobMatchPortal() {
+  const [query, setQuery] = useState("");
+  const [location, setLocation] = useState("Plantation, FL");
+  const [jobs, setJobs] = useState(sampleJobs);
+  const [selectedJob, setSelectedJob] = useState(null);
+  const [email, setEmail] = useState("");
+  const [success, setSuccess] = useState("");
+
+  const filtered = jobs.filter((j) => {
+    const q = query.toLowerCase();
+    return (
+      (j.title.toLowerCase().includes(q) || j.company.toLowerCase().includes(q)) &&
+      j.location.toLowerCase().includes(location.toLowerCase())
+    );
+  });
+
+  function handleApply(job) {
+    setSelectedJob(job);
+  }
+
+  function submitApplication(e) {
+    e.preventDefault();
+    // Placeholder: in a real app you'd call an API to submit the application
+    setSuccess(`Thanks! Application for ${selectedJob.title} submitted. We'll email ${email} with next steps.`);
+    setSelectedJob(null);
+    setEmail("");
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-white to-slate-50 p-6 md:p-12">
+      <header className="max-w-6xl mx-auto mb-8">
+        <div className="flex items-center justify-between">
+          <h1 className="text-3xl md:text-4xl font-extrabold">JobMatch — Find Tech Jobs Near You</h1>
+          <Button className="hidden md:inline-block">Employer? Post a Job</Button>
+        </div>
+        <p className="mt-2 text-sm text-slate-600">Curated listings for equipment & field technicians in your area.</p>
+      </header>
+
+      <main className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Search & Filters */}
+        <Card className="p-4 lg:col-span-1">
+          <CardHeader>
+            <h2 className="text-lg font-semibold">Search Jobs</h2>
+          </CardHeader>
+          <CardContent>
+            <label className="block text-sm font-medium">Keyword</label>
+            <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Equipment Technician, Field Service..." />
+
+            <label className="block text-sm font-medium mt-4">Location</label>
+            <Input value={location} onChange={(e) => setLocation(e.target.value)} />
+
+            <label className="block text-sm font-medium mt-4">Type</label>
+            <Select>
+              <SelectItem value="any">Any</SelectItem>
+              <SelectItem value="fulltime">Full-time</SelectItem>
+              <SelectItem value="contract">Contract</SelectItem>
+            </Select>
+
+            <Button className="w-full mt-4" onClick={() => setJobs(sampleJobs)}>Reset Results</Button>
+          </CardContent>
+        </Card>
+
+        {/* Results */}
+        <section className="lg:col-span-2">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-xl font-semibold">Results ({filtered.length})</h3>
+            <div className="text-sm text-slate-500">Refine with filters on the left</div>
+          </div>
+
+          <div className="space-y-4">
+            {filtered.map((job) => (
+              <motion.div
+                key={job.id}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="bg-white border rounded-2xl p-4 shadow-sm flex items-start justify-between"
+              >
+                <div>
+                  <h4 className="text-lg font-semibold">{job.title}</h4>
+                  <div className="text-sm text-slate-600">{job.company} • {job.location}</div>
+                  <p className="mt-2 text-sm text-slate-700">{job.summary}</p>
+                  <div className="mt-2 text-sm font-medium">{job.salary}</div>
+                </div>
+
+                <div className="flex flex-col items-end gap-2">
+                  <Button onClick={() => handleApply(job)}>Apply</Button>
+                  <Button variant="ghost">Save</Button>
+                </div>
+              </motion.div>
+            ))}
+
+            {filtered.length === 0 && (
+              <Card className="p-6 text-center">
+                <p className="text-sm text-slate-600">No results found. Try broadening your search or add nearby cities.</p>
+              </Card>
+            )}
+          </div>
+
+          {/* Quick stats / employer blurb */}
+          <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+            <Card className="p-4">
+              <h5 className="text-sm font-semibold">Verified Employers</h5>
+              <p className="text-xs text-slate-600 mt-2">Employers who responded within 48 hours.</p>
+            </Card>
+            <Card className="p-4">
+              <h5 className="text-sm font-semibold">Tips</h5>
+              <p className="text-xs text-slate-600 mt-2">Upload a resume and set alerts to get matched faster.</p>
+            </Card>
+            <Card className="p-4">
+              <h5 className="text-sm font-semibold">Support</h5>
+              <p className="text-xs text-slate-600 mt-2">Contact our team for help with your application.</p>
+            </Card>
+          </div>
+        </section>
+      </main>
+
+      {/* Apply Modal (simple inline form) */}
+      {selectedJob && (
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4">
+          <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="w-full max-w-xl bg-white rounded-2xl p-6">
+            <h3 className="text-xl font-semibold">Apply: {selectedJob.title}</h3>
+            <p className="text-sm text-slate-600 mt-1">{selectedJob.company} — {selectedJob.location}</p>
+
+            <form onSubmit={submitApplication} className="mt-4 space-y-3">
+              <label className="block text-sm font-medium">Email</label>
+              <Input required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@domain.com" />
+
+              <label className="block text-sm font-medium">Quick message</label>
+              <textarea required className="w-full border rounded-md p-2" placeholder="A quick 1-2 line intro" />
+
+              <div className="flex items-center justify-end gap-2">
+                <Button variant="ghost" onClick={() => setSelectedJob(null)}>Cancel</Button>
+                <Button type="submit">Submit Application</Button>
+              </div>
+            </form>
+
+            {success && <div className="mt-3 text-sm text-green-600">{success}</div>}
+          </motion.div>
+        </div>
+      )}
+
+      <footer className="max-w-6xl mx-auto mt-12 text-sm text-slate-500">
+        <div className="flex items-center justify-between">
+          <div>© {new Date().getFullYear()} JobMatch</div>
+          <div>Built with Tailwind · Framer Motion · shadcn/ui</div>
+        </div>
+      </footer>
+    </div>
+  );
+}
